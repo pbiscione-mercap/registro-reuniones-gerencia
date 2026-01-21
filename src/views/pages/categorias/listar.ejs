@@ -1,0 +1,120 @@
+<%- include('../../layouts/main', { body: `
+    <h1 class="page-title">Categorías ISO 9001</h1>
+    <p class="page-subtitle">Ejes de clasificación para temas de reuniones</p>
+    
+    <div style="margin-top: 24px;">
+        <button class="button" onclick="mostrarFormularioCategoria()">Nueva Categoría</button>
+    </div>
+    
+    <div class="cards-view" style="margin-top: 32px;">
+        <% if (categorias && categorias.length > 0) { %>
+            <% categorias.forEach(categoria => { %>
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title"><%= categoria.nombre %></h3>
+                    </div>
+                    <% if (categoria.descripcion) { %>
+                        <p class="card-description"><%= categoria.descripcion %></p>
+                    <% } %>
+                    <div style="margin-top: 16px; display: flex; gap: 8px;">
+                        <button class="button button-secondary" onclick="editarCategoria(<%= categoria.id %>)" style="font-size: 13px; padding: 6px 12px;">Editar</button>
+                        <button class="button button-secondary" onclick="eliminarCategoria(<%= categoria.id %>)" style="font-size: 13px; padding: 6px 12px; color: #d93025;">Eliminar</button>
+                    </div>
+                </div>
+            <% }); %>
+        <% } else { %>
+            <div class="empty-state">
+                <div class="empty-state-icon">📂</div>
+                <div class="empty-state-text">No hay categorías registradas</div>
+                <div class="empty-state-subtext">Crea categorías para clasificar los temas de las reuniones</div>
+            </div>
+        <% } %>
+    </div>
+    
+    <!-- Modal para crear/editar categoría -->
+    <div id="modal-categoria" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 10000; align-items: center; justify-content: center;">
+        <div style="background: white; padding: 24px; border-radius: 8px; max-width: 600px; width: 90%;">
+            <h2 style="margin-top: 0; margin-bottom: 16px;">Nueva Categoría</h2>
+            <form id="form-categoria" onsubmit="guardarCategoria(event)">
+                <input type="hidden" id="categoria-id" name="id">
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; margin-bottom: 4px; font-size: 14px; font-weight: 500;">Nombre *</label>
+                    <input type="text" name="nombre" class="input" required style="width: 100%;">
+                </div>
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; margin-bottom: 4px; font-size: 14px; font-weight: 500;">Descripción</label>
+                    <textarea name="descripcion" class="input" rows="4" style="width: 100%;"></textarea>
+                </div>
+                <div style="display: flex; gap: 8px; justify-content: flex-end;">
+                    <button type="button" class="button button-secondary" onclick="cerrarModalCategoria()">Cancelar</button>
+                    <button type="submit" class="button">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        function mostrarFormularioCategoria() {
+            document.getElementById('form-categoria').reset();
+            document.getElementById('categoria-id').value = '';
+            document.getElementById('modal-categoria').style.display = 'flex';
+        }
+        
+        function cerrarModalCategoria() {
+            document.getElementById('modal-categoria').style.display = 'none';
+        }
+        
+        function guardarCategoria(event) {
+            event.preventDefault();
+            const formData = new FormData(event.target);
+            const data = Object.fromEntries(formData);
+            const categoriaId = document.getElementById('categoria-id').value;
+            
+            const url = categoriaId ? `/categorias/${categoriaId}` : '/categorias';
+            const method = categoriaId ? 'PUT' : 'POST';
+            
+            fetch(url, {
+                method: method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            })
+            .then(res => res.json())
+            .then(result => {
+                if (result.success) {
+                    location.reload();
+                } else {
+                    alert('Error al guardar categoría');
+                }
+            })
+            .catch(err => {
+                console.error('Error:', err);
+                alert('Error al guardar categoría');
+            });
+        }
+        
+        function editarCategoria(id) {
+            // Implementar edición
+            alert('Funcionalidad de edición próximamente');
+        }
+        
+        function eliminarCategoria(id) {
+            if (!confirm('¿Estás seguro de eliminar esta categoría?')) return;
+            
+            fetch(`/categorias/${id}`, { method: 'DELETE' })
+            .then(res => res.json())
+            .then(result => {
+                if (result.success) {
+                    location.reload();
+                } else {
+                    alert('Error al eliminar categoría');
+                }
+            })
+            .catch(err => {
+                console.error('Error:', err);
+                alert('Error al eliminar categoría');
+            });
+        }
+    </script>
+`}) %>
+
+

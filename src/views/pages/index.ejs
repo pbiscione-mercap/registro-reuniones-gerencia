@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reuniones de Gerencia</title>
+    <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+    <header class="top-header">
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <img src="/images/logo.png" alt="Logo" style="height: 28px; width: auto; display: block;" onerror="this.style.display='none';" />
+            <span style="font-size: 16px; font-weight: 500; color: var(--text-secondary); font-family: 'Google Sans', 'Roboto', sans-serif;">Registro Reuniones Gerencia</span>
+        </div>
+        <nav class="header-nav">
+            <a href="/" class="nav-link active">Inicio</a>
+            <a href="/reuniones" class="nav-link">Reuniones</a>
+            <a href="/categorias" class="nav-link">Categorías</a>
+        </nav>
+    </header>
+    
+    <main class="content-area">
+        <h1 class="page-title">Reuniones de Gerencia</h1>
+        <p class="page-subtitle">Registro de temas y accionables para ISO 9001</p>
+        
+        <% if (typeof sinBaseDatos !== 'undefined' && sinBaseDatos) { %>
+            <div style="margin-top: 16px; padding: 16px; background: #e8f0fe; border-radius: 8px; max-width: 800px;">
+                <p style="margin: 0; color: var(--primary-color); font-weight: 500;">ℹ️ Modo sin base de datos</p>
+                <p style="margin: 8px 0 0 0; font-size: 14px; color: var(--text-secondary);">
+                    El servidor está funcionando sin base de datos. Para usar todas las funcionalidades, configura la variable DATABASE_URL en tu archivo .env
+                </p>
+            </div>
+        <% } %>
+        
+        <div style="margin-top: 24px;">
+            <a href="/reuniones/crear" class="button">Nueva Reunión</a>
+        </div>
+        
+        <div class="cards-view" style="margin-top: 32px;">
+            <% if (typeof reuniones !== 'undefined' && reuniones && reuniones.length > 0) { %>
+                <% reuniones.forEach(reunion => { %>
+                    <div class="card" onclick="window.location.href='/reuniones/<%= reunion.id %>'">
+                        <div class="card-header">
+                            <h3 class="card-title"><%= reunion.titulo %></h3>
+                        </div>
+                        <p class="card-description">
+                            <strong>Fecha:</strong> <%= new Date(reunion.fecha).toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' }) %>
+                        </p>
+                        <% if (reunion.descripcion) { %>
+                            <p class="card-description"><%= reunion.descripcion %></p>
+                        <% } %>
+                        <div class="card-meta">
+                            <span class="card-tag"><%= reunion.total_temas || 0 %> temas</span>
+                            <span class="card-tag"><%= reunion.total_accionables || 0 %> accionables</span>
+                        </div>
+                    </div>
+                <% }); %>
+            <% } else { %>
+                <div class="empty-state">
+                    <div class="empty-state-icon">📋</div>
+                    <div class="empty-state-text">No hay reuniones registradas</div>
+                    <div class="empty-state-subtext">Crea tu primera reunión para comenzar</div>
+                </div>
+            <% } %>
+        </div>
+    </main>
+    
+    <script src="/js/main.js"></script>
+</body>
+</html>

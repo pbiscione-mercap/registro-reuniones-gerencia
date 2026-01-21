@@ -1,0 +1,285 @@
+<%- include('../../layouts/main', { body: `
+    <div style="margin-bottom: 24px;">
+        <a href="/reuniones" class="button button-secondary" style="text-decoration: none;">← Volver</a>
+    </div>
+    
+    <h1 class="page-title"><%= reunion.titulo %></h1>
+    <p class="page-subtitle">
+        Fecha: <%= new Date(reunion.fecha).toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' }) %>
+    </p>
+    
+    <% if (reunion.descripcion) { %>
+        <p style="margin-top: 16px; color: var(--text-secondary);"><%= reunion.descripcion %></p>
+    <% } %>
+    
+    <div style="margin-top: 32px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <h2 style="font-size: 20px; font-weight: 500;">Temas de la Agenda</h2>
+            <button class="button" onclick="mostrarFormularioTema()">Agregar Tema</button>
+        </div>
+        
+        <div id="temas-container">
+            <% if (reunion.temas && reunion.temas.length > 0) { %>
+                <% reunion.temas.forEach((tema, index) => { %>
+                    <div class="card" style="margin-bottom: 16px;" data-tema-id="<%= tema.id %>">
+                        <div class="card-header">
+                            <h3 class="card-title"><%= tema.titulo %></h3>
+                            <div style="margin-top: 8px;">
+                                <select class="input" onchange="actualizarCategoriaTema(<%= tema.id %>, this.value)" style="width: auto; min-width: 200px;">
+                                    <option value="">Sin categoría</option>
+                                    <% categorias.forEach(cat => { %>
+                                        <option value="<%= cat.id %>" <%= tema.categoria_id == cat.id ? 'selected' : '' %>><%= cat.nombre %></option>
+                                    <% }); %>
+                                </select>
+                            </div>
+                        </div>
+                        <% if (tema.descripcion) { %>
+                            <p class="card-description"><%= tema.descripcion %></p>
+                        <% } %>
+                        <% if (tema.categoria_nombre) { %>
+                            <div class="card-meta">
+                                <span class="card-tag" style="background: #e8f0fe; color: var(--primary-color);">
+                                    <%= tema.categoria_nombre %>
+                                </span>
+                            </div>
+                        <% } %>
+                        
+                        <div style="margin-top: 16px;">
+                            <h4 style="font-size: 16px; font-weight: 500; margin-bottom: 12px;">Accionables</h4>
+                            <div id="accionables-<%= tema.id %>">
+                                <% if (tema.accionables && tema.accionables.length > 0) { %>
+                                    <% tema.accionables.forEach(acc => { %>
+                                        <div class="list-item" style="padding: 12px; margin-bottom: 8px; border: 1px solid var(--border-color); border-radius: 8px;">
+                                            <div style="display: flex; justify-content: space-between; align-items: start;">
+                                                <div style="flex: 1;">
+                                                    <p style="margin: 0 0 4px 0; font-size: 14px;"><%= acc.descripcion %></p>
+                                                    <div style="display: flex; gap: 12px; margin-top: 8px; font-size: 12px; color: var(--text-secondary);">
+                                                        <span><strong>Responsable:</strong> <%= acc.responsable || 'Sin asignar' %></span>
+                                                        <span><strong>Fecha límite:</strong> <%= acc.fecha_limite ? new Date(acc.fecha_limite).toLocaleDateString('es-ES') : 'Sin fecha' %></span>
+                                                        <span class="estado-badge estado-<%= acc.estado.replace(' ', '-') %>"><%= acc.estado %></span>
+                                                    </div>
+                                                </div>
+                                                <button onclick="eliminarAccionable(<%= acc.id %>, <%= tema.id %>)" style="background: none; border: none; cursor: pointer; color: #d93025; padding: 4px 8px;">Eliminar</button>
+                                            </div>
+                                        </div>
+                                    <% }); %>
+                                <% } else { %>
+                                    <p style="color: var(--text-secondary); font-size: 14px;">No hay accionables registrados</p>
+                                <% } %>
+                            </div>
+                            <button class="button button-secondary" onclick="mostrarFormularioAccionable(<%= tema.id %>)" style="margin-top: 12px; font-size: 13px; padding: 6px 12px;">+ Agregar Accionable</button>
+                        </div>
+                        
+                        <div style="margin-top: 16px; display: flex; gap: 8px;">
+                            <button class="button button-secondary" onclick="editarTema(<%= tema.id %>)" style="font-size: 13px; padding: 6px 12px;">Editar</button>
+                            <button class="button button-secondary" onclick="eliminarTema(<%= tema.id %>)" style="font-size: 13px; padding: 6px 12px; color: #d93025;">Eliminar</button>
+                        </div>
+                    </div>
+                <% }); %>
+            <% } else { %>
+                <div class="empty-state">
+                    <div class="empty-state-icon">📝</div>
+                    <div class="empty-state-text">No hay temas registrados</div>
+                    <div class="empty-state-subtext">Agrega el primer tema de la agenda</div>
+                </div>
+            <% } %>
+        </div>
+    </div>
+    
+    <!-- Modal para crear/editar tema -->
+    <div id="modal-tema" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 10000; align-items: center; justify-content: center;">
+        <div style="background: white; padding: 24px; border-radius: 8px; max-width: 600px; width: 90%; max-height: 90vh; overflow-y: auto;">
+            <h2 style="margin-top: 0; margin-bottom: 16px;">Agregar Tema</h2>
+            <form id="form-tema" onsubmit="guardarTema(event)">
+                <input type="hidden" id="tema-id" name="id">
+                <input type="hidden" name="reunion_id" value="<%= reunion.id %>">
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; margin-bottom: 4px; font-size: 14px; font-weight: 500;">Título *</label>
+                    <input type="text" name="titulo" class="input" required style="width: 100%;">
+                </div>
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; margin-bottom: 4px; font-size: 14px; font-weight: 500;">Descripción</label>
+                    <textarea name="descripcion" class="input" rows="4" style="width: 100%;"></textarea>
+                </div>
+                <div style="display: flex; gap: 8px; justify-content: flex-end;">
+                    <button type="button" class="button button-secondary" onclick="cerrarModalTema()">Cancelar</button>
+                    <button type="submit" class="button">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Modal para crear accionable -->
+    <div id="modal-accionable" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 10000; align-items: center; justify-content: center;">
+        <div style="background: white; padding: 24px; border-radius: 8px; max-width: 600px; width: 90%; max-height: 90vh; overflow-y: auto;">
+            <h2 style="margin-top: 0; margin-bottom: 16px;">Agregar Accionable</h2>
+            <form id="form-accionable" onsubmit="guardarAccionable(event)">
+                <input type="hidden" id="accionable-tema-id" name="tema_id">
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; margin-bottom: 4px; font-size: 14px; font-weight: 500;">Descripción *</label>
+                    <textarea name="descripcion" class="input" rows="3" required style="width: 100%;"></textarea>
+                </div>
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; margin-bottom: 4px; font-size: 14px; font-weight: 500;">Responsable</label>
+                    <input type="text" name="responsable" class="input" style="width: 100%;">
+                </div>
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; margin-bottom: 4px; font-size: 14px; font-weight: 500;">Fecha Límite</label>
+                    <input type="date" name="fecha_limite" class="input" style="width: 100%;">
+                </div>
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; margin-bottom: 4px; font-size: 14px; font-weight: 500;">Estado</label>
+                    <select name="estado" class="input" style="width: 100%;">
+                        <option value="pendiente">Pendiente</option>
+                        <option value="en_progreso">En Progreso</option>
+                        <option value="completado">Completado</option>
+                        <option value="cancelado">Cancelado</option>
+                    </select>
+                </div>
+                <div style="display: flex; gap: 8px; justify-content: flex-end;">
+                    <button type="button" class="button button-secondary" onclick="cerrarModalAccionable()">Cancelar</button>
+                    <button type="submit" class="button">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        const reunionId = <%= reunion.id %>;
+        
+        function mostrarFormularioTema() {
+            document.getElementById('form-tema').reset();
+            document.getElementById('tema-id').value = '';
+            document.getElementById('modal-tema').style.display = 'flex';
+        }
+        
+        function cerrarModalTema() {
+            document.getElementById('modal-tema').style.display = 'none';
+        }
+        
+        function guardarTema(event) {
+            event.preventDefault();
+            const formData = new FormData(event.target);
+            const data = Object.fromEntries(formData);
+            const temaId = document.getElementById('tema-id').value;
+            
+            const url = temaId ? `/temas/${temaId}` : '/temas';
+            const method = temaId ? 'PUT' : 'POST';
+            
+            fetch(url, {
+                method: method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            })
+            .then(res => res.json())
+            .then(result => {
+                if (result.success) {
+                    location.reload();
+                } else {
+                    alert('Error al guardar tema');
+                }
+            })
+            .catch(err => {
+                console.error('Error:', err);
+                alert('Error al guardar tema');
+            });
+        }
+        
+        function actualizarCategoriaTema(temaId, categoriaId) {
+            fetch(`/temas/${temaId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ categoria_id: categoriaId || null })
+            })
+            .then(res => res.json())
+            .then(result => {
+                if (result.success) {
+                    location.reload();
+                } else {
+                    alert('Error al actualizar categoría');
+                }
+            })
+            .catch(err => {
+                console.error('Error:', err);
+                alert('Error al actualizar categoría');
+            });
+        }
+        
+        function eliminarTema(temaId) {
+            if (!confirm('¿Estás seguro de eliminar este tema?')) return;
+            
+            fetch(`/temas/${temaId}`, { method: 'DELETE' })
+            .then(res => res.json())
+            .then(result => {
+                if (result.success) {
+                    location.reload();
+                } else {
+                    alert('Error al eliminar tema');
+                }
+            })
+            .catch(err => {
+                console.error('Error:', err);
+                alert('Error al eliminar tema');
+            });
+        }
+        
+        function mostrarFormularioAccionable(temaId) {
+            document.getElementById('form-accionable').reset();
+            document.getElementById('accionable-tema-id').value = temaId;
+            document.getElementById('modal-accionable').style.display = 'flex';
+        }
+        
+        function cerrarModalAccionable() {
+            document.getElementById('modal-accionable').style.display = 'none';
+        }
+        
+        function guardarAccionable(event) {
+            event.preventDefault();
+            const formData = new FormData(event.target);
+            const data = Object.fromEntries(formData);
+            
+            fetch('/accionables', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            })
+            .then(res => res.json())
+            .then(result => {
+                if (result.success) {
+                    location.reload();
+                } else {
+                    alert('Error al guardar accionable');
+                }
+            })
+            .catch(err => {
+                console.error('Error:', err);
+                alert('Error al guardar accionable');
+            });
+        }
+        
+        function eliminarAccionable(accionableId, temaId) {
+            if (!confirm('¿Estás seguro de eliminar este accionable?')) return;
+            
+            fetch(`/accionables/${accionableId}`, { method: 'DELETE' })
+            .then(res => res.json())
+            .then(result => {
+                if (result.success) {
+                    location.reload();
+                } else {
+                    alert('Error al eliminar accionable');
+                }
+            })
+            .catch(err => {
+                console.error('Error:', err);
+                alert('Error al eliminar accionable');
+            });
+        }
+        
+        function editarTema(temaId) {
+            // Implementar edición de tema
+            alert('Funcionalidad de edición próximamente');
+        }
+    </script>
+`}) %>
+
+

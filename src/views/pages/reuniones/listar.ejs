@@ -1,0 +1,38 @@
+<%- include('../../layouts/main', { body: `
+    <h1 class="page-title">Reuniones de Gerencia</h1>
+    <p class="page-subtitle">Listado de todas las reuniones registradas</p>
+    
+    <div style="margin-top: 24px;">
+        <a href="/reuniones/crear" class="button">Nueva Reunión</a>
+    </div>
+    
+    <div class="cards-view" style="margin-top: 32px;">
+        <% if (reuniones && reuniones.length > 0) { %>
+            <% reuniones.forEach(reunion => { %>
+                <div class="card" onclick="window.location.href='/reuniones/<%= reunion.id %>'">
+                    <div class="card-header">
+                        <h3 class="card-title"><%= reunion.titulo %></h3>
+                    </div>
+                    <p class="card-description">
+                        <strong>Fecha:</strong> <%= new Date(reunion.fecha).toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' }) %>
+                    </p>
+                    <% if (reunion.descripcion) { %>
+                        <p class="card-description"><%= reunion.descripcion %></p>
+                    <% } %>
+                    <div class="card-meta">
+                        <span class="card-tag"><%= reunion.total_temas || 0 %> temas</span>
+                        <span class="card-tag"><%= reunion.total_accionables || 0 %> accionables</span>
+                    </div>
+                </div>
+            <% }); %>
+        <% } else { %>
+            <div class="empty-state">
+                <div class="empty-state-icon">📋</div>
+                <div class="empty-state-text">No hay reuniones registradas</div>
+                <div class="empty-state-subtext">Crea tu primera reunión para comenzar</div>
+            </div>
+        <% } %>
+    </div>
+`}) %>
+
+

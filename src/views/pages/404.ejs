@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= typeof title !== 'undefined' ? title : 'Página no encontrada' %></title>
+    <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+    <header class="top-header">
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <img src="/images/logo.png" alt="Logo" style="height: 28px; width: auto; display: block;" onerror="this.style.display='none';" />
+            <span style="font-size: 16px; font-weight: 500; color: var(--text-secondary); font-family: 'Google Sans', 'Roboto', sans-serif;">Registro Reuniones Gerencia</span>
+        </div>
+        <nav class="header-nav">
+            <a href="/" class="nav-link">Inicio</a>
+            <a href="/reuniones" class="nav-link">Reuniones</a>
+            <a href="/categorias" class="nav-link">Categorías</a>
+        </nav>
+    </header>
+    
+    <main class="content-area">
+        <div class="empty-state">
+            <div class="empty-state-icon">404</div>
+            <div class="empty-state-text">Página no encontrada</div>
+            <div class="empty-state-subtext">La página que buscas no existe</div>
+            <a href="/" class="button" style="margin-top: 24px; text-decoration: none;">Volver al inicio</a>
+        </div>
+    </main>
+    
+    <script src="/js/main.js"></script>
+</body>
+</html>
